@@ -6,7 +6,7 @@ $Target = Join-Path $HOME '.config\herdr-app'
 New-Item -ItemType Directory -Force (Join-Path $Target 'layouts'), (Join-Path $Target 'mods') | Out-Null
 
 # Copy layout
-Copy-Item -Force (Join-Path $Repo 'layouts\personal.json') (Join-Path $Target 'layouts\personal.json')
+Copy-Item -Force (Join-Path $Repo 'layouts\maki.json') (Join-Path $Target 'layouts\maki.json')
 
 # Copy keys and settings
 Copy-Item -Force (Join-Path $Repo 'keys.json') (Join-Path $Target 'keys.json')
@@ -21,12 +21,12 @@ Get-ChildItem -Directory (Join-Path $Repo 'mods') | ForEach-Object {
 
 Write-Host "Installed Herdr layout, mods, keys.json, and settings.json into $Target"
 
-# Switch to personal layout if herdr-app is installed and running
+# Switch to maki layout if herdr-app is installed and running
 if (Get-Command herdr-app -ErrorAction SilentlyContinue) {
     try {
-        herdr-app do layout.switch --name personal 2>$null
-        Write-Host "Switched active layout to 'personal'."
+        herdr-app do layout.switch --name maki 2>$null
+        Write-Host "Switched active layout to 'maki'."
     } catch {
-        Write-Host "Start Herdr and press Ctrl+Shift+L (or run: herdr-app do layout.switch --name personal)."
+        Write-Host "Start Herdr and press Ctrl+Shift+L (or run: herdr-app do layout.switch --name maki)."
     }
 }

@@ -3,7 +3,7 @@
 Portable Herdr layout, keybindings, settings, and customized mods.
 
 ## Included
-- `layouts/personal.json` — Personal layout wiring `spaces-sidebar`, `file-explorer`, `git-panel`, and `editor-links`.
+- `layouts/maki.json` — Custom layout wiring `spaces-sidebar`, `file-explorer`, `git-panel`, and `editor-links`.
 - `keys.json` — Windows shortcuts (`ctrl-z` undo for File Explorer, `ctrl-*` editor bindings).
 - `settings.json` — Personal appearance/font settings.
 - `mods/`:

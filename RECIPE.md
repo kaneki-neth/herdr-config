@@ -1,4 +1,4 @@
-# Personal Herdr Workspace
+# Maki Herdr Layout
 
 A Windows-ready Herdr layout combining folder-grouped spaces, a fast Material-icon file explorer, an inline multi-tab file editor with terminal link handling, a 4-section collapsible Git panel scoped to the current directory, and a side-by-side Git diff viewer with a toggleable files list.
 
@@ -20,7 +20,7 @@ A Windows-ready Herdr layout combining folder-grouped spaces, a fast Material-ic
 
 ## Built from
 
-- **Layout:** `layouts/personal.json` (cloned from `main` with `spaces` → `spaces-sidebar`, `files` → `file-explorer`, `changes` → `git-panel`, and root `link_handlers: ["editor-links"]`).
+- **Layout:** `layouts/maki.json` (cloned from `main` with `spaces` → `spaces-sidebar`, `files` → `file-explorer`, `changes` → `git-panel`, and root `link_handlers: ["editor-links"]`).
 - **Mods:** `mods/file-explorer/`, `mods/file-editor/`, `mods/editor-links/`, `mods/git-panel/`, `mods/git-diff/`, `mods/spaces-sidebar/`.
 - **Keys & settings:** `keys.json` (global `ctrl-z` for `file-explorer.undo`, plus `mod:file-editor` and `mod:file-editor > Input` Windows `ctrl-*` bindings) and `settings.json`.
 - **Programs used:** `git`, `powershell.exe` (external apps/file metadata on Windows), `hc` (machine list in `spaces-sidebar`), `herdr-app` (creating spaces in folders), and optional `gh`, `claude`/`codex`, `ddev`/`docker`, Poppler, ImageMagick, Python 3 + headless Chromium for optional features.
@@ -35,5 +35,5 @@ A Windows-ready Herdr layout combining folder-grouped spaces, a fast Material-ic
 ## Done when
 
 - `herdr-app check` passes on all 6 mods (`file-explorer`, `file-editor`, `editor-links`, `git-panel`, `git-diff`, `spaces-sidebar`).
-- `herdr-app do layout.switch --name personal` activates the layout with `herdr-app status` reporting `"errors": []`.
+- `herdr-app do layout.switch --name maki` activates the layout with `herdr-app status` reporting `"errors": []`.
 - Expanding a folder in Files is instant; clicking a file opens `file-editor`; opening Changes shows the 4 collapsible, resizable sections scoped to the current directory; clicking a changed file opens `git-diff` with the toggleable list button.
