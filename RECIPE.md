@@ -4,7 +4,7 @@ A Windows-ready Herdr layout combining folder-grouped spaces, a fast Material-ic
 
 ## What you see
 
-- **Left sidebar (`268 px`, `chrome` background):** `workspace-chrome` header, `spaces-sidebar` (spaces grouped into foldable project/client folders with agent counts and worktree nesting), `agents` list, `over9k-usage` (`usage` block, collapsible & drag-reorderable usage limits for Codex, Gemini/Antigravity, and Claude), and `workspace-chrome` footer.
+- **Left sidebar (`268 px`, `chrome` background):** `workspace-chrome` header, `spaces-sidebar` (spaces grouped into foldable project/client folders with agent counts and worktree nesting), `agents` list, and `workspace-chrome` footer.
 - **Center workspace:** `tabs` bar (`42 px`) over the active tab's terminal/mod panes (`10 px` radius, `border` / `accent` focus frame, `30 px` `pane` header), plus `workspace-status` bar (`28 px`) at the bottom.
 - **Right panel (`368 px`, toggled from the tab bar):** A stack switching between:
   - **Files (`file-explorer`):** Lazy directory tree with Material Icon Theme icons, Git change/ignored indicators, and right-click file actions.
@@ -21,7 +21,7 @@ A Windows-ready Herdr layout combining folder-grouped spaces, a fast Material-ic
 ## Built from
 
 - **Layout:** `layouts/maki.json` (cloned from `main` with `spaces` → `spaces-sidebar`, `files` → `file-explorer`, `changes` → `git-panel`, and root `link_handlers: ["editor-links"]`).
-- **Mods:** `mods/file-explorer/`, `mods/file-editor/`, `mods/editor-links/`, `mods/git-panel/`, `mods/git-diff/`, `mods/spaces-sidebar/`, `mods/over9k-usage/`.
+- **Mods:** `mods/file-explorer/`, `mods/file-editor/`, `mods/editor-links/`, `mods/git-panel/`, `mods/git-diff/`, `mods/spaces-sidebar/`.
 - **Keys & settings:** `keys.json` (global `ctrl-z` for `file-explorer.undo`, plus `mod:file-editor` and `mod:file-editor > Input` Windows `ctrl-*` bindings) and `settings.json`.
 - **Programs used:** `git`, `powershell.exe` (external apps/file metadata on Windows), `hc` (machine list in `spaces-sidebar`), `herdr-app` (creating spaces in folders), and optional `gh`, `claude`/`codex`, `ddev`/`docker`, Poppler, ImageMagick, Python 3 + headless Chromium for optional features.
 
@@ -34,6 +34,6 @@ A Windows-ready Herdr layout combining folder-grouped spaces, a fast Material-ic
 
 ## Done when
 
-- `herdr-app check` passes on all 7 mods (`file-explorer`, `file-editor`, `editor-links`, `git-panel`, `git-diff`, `spaces-sidebar`, `over9k-usage`).
+- `herdr-app check` passes on all 6 mods (`file-explorer`, `file-editor`, `editor-links`, `git-panel`, `git-diff`, `spaces-sidebar`).
 - `herdr-app do layout.switch --name maki` activates the layout with `herdr-app status` reporting `"errors": []`.
 - Expanding a folder in Files is instant; clicking a file opens `file-editor`; opening Changes shows the 4 collapsible, resizable sections scoped to the current directory; clicking a changed file opens `git-diff` with the toggleable list button.
