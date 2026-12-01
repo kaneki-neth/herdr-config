@@ -7,7 +7,7 @@ Copy-Item -Force (Join-Path $Source 'layouts\maki.json') (Join-Path $Repo 'layou
 Copy-Item -Force (Join-Path $Source 'keys.json') (Join-Path $Repo 'keys.json')
 Copy-Item -Force (Join-Path $Source 'settings.json') (Join-Path $Repo 'settings.json')
 
-$Mods = @('file-explorer', 'file-editor', 'editor-links', 'git-panel', 'git-diff', 'spaces-sidebar')
+$Mods = @('file-explorer', 'file-editor', 'editor-links', 'git-panel', 'git-diff', 'spaces-sidebar', 'over9k-usage')
 foreach ($m in $Mods) {
     $srcMod = Join-Path $Source "mods\$m"
     $dstMod = Join-Path $Repo "mods\$m"

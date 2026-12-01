@@ -6,3 +6,5 @@ Thumbs.db
 mods/*/gpui-kit.d.ts
 mods/*/herdr.d.ts
 mods/*/jsconfig.json
+__pycache__/
+*.pyc
