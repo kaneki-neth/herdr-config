@@ -19,7 +19,7 @@ Portable Herdr layout, keybindings, settings, and customized mods.
 ### Option 1: Ask an agent directly from GitHub (easiest)
 Tell your agent:
 ```
-Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/<your-username>/herdr-config
+Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/kaneki-neth/herdr-config.git
 ```
 
 ### Option 2: Clone and run the install script
