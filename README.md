@@ -15,14 +15,22 @@ Portable Herdr layout, keybindings, settings, and customized mods.
   - `spaces-sidebar`
 
 ## Install on a new computer
-### Windows (PowerShell)
+
+### Option 1: Ask an agent directly from GitHub (easiest)
+Tell your agent:
+```
+Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/<your-username>/herdr-config
+```
+
+### Option 2: Clone and run the install script
+#### Windows (PowerShell)
 ```powershell
 git clone <your-repo-url> herdr-config
 cd herdr-config
 .\install.ps1
 ```
 
-### macOS / Linux
+#### macOS / Linux
 ```sh
 git clone <your-repo-url> herdr-config
 cd herdr-config
