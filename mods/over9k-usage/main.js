@@ -31,7 +31,7 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { theme, exec, home, appHome, run, shared, setShared, layout, notify, readTextFile, machines, checking } from "herdr";
+import { theme, exec, home, appHome, run, shared, setShared, layout, notify, readTextFile, machines, checking, watchFolder } from "herdr";
 import { readdir, readFile } from "fs/promises";
 
 const BLOCK = "usage";
@@ -162,26 +162,55 @@ export default class Usage extends View {
     this.drag = null;
     this.dragOver = null;
     this.height = 0;
+    this.loading = false;
+    this.loadingSince = 0;
+    this.lastRefresh = 0;
+    this.lastCodexAt = 0;
+    this.cachedCodex = null;
     if (checking()) return;
-    cx.spawn(async (cx) => {
+    this.refresh(cx);
+    this.timer = cx.timer.every(10000, (cx) => this.refresh(cx));
+    const dir = `${home()}/.cache/over9k/usage`;
+    this.watcher = cx.spawn(async (cx) => {
       for (;;) {
-        await this.load(cx);
-        cx.notify();
-        await cx.sleep(15000);
+        try {
+          const paths = await watchFolder(dir);
+          if (!paths.length) break;
+          this.refresh(cx);
+        } catch { break; }
       }
     });
   }
 
-  async load(cx) {
+  refresh(cx, force = false) {
+    const now = Date.now();
+    if (!force && this.loading && now - this.loadingSince < 15000) return;
+    this.loading = true;
+    this.loadingSince = now;
+    this.lastRefresh = now;
+    cx.spawn(async (cx) => {
+      try { await this.load(cx, force); this.err = null; }
+      catch (e) { this.err = String(e?.message ?? e); }
+      finally { this.loading = false; cx.notify(); }
+    });
+  }
+
+  async load(cx, force = false) {
     const dir = `${home().replace(/\\/g, "/")}/.cache/over9k/usage`;
-    const claude = await readJson(`${dir}/claude.json`);
+    const [claude, claudeCfg, agy] = await Promise.all([
+      readJson(`${dir}/claude.json`),
+      readJson(`${home().replace(/\\/g, "/")}/.claude.json`),
+      readJson(`${dir}/antigravity.json`),
+    ]);
     const api = claude?.api || claude?.bedrock ? await apiRow(null) : null;
-    const claudeCfg = await readJson(`${home().replace(/\\/g, "/")}/.claude.json`);
     const plan = api ? null : (claudeCfg?.oauthAccount?.planDisplayName ?? null);
     const account = claudeCfg?.oauthAccount?.accountUuid ?? null;
-    const codex = await readCodexLocal();
-    const agy = await readJson(`${dir}/antigravity.json`);
-    this.mine = { claude, api, plan, account, codex, agy };
+    const now = Date.now();
+    if (force || !this.lastCodexAt || now - this.lastCodexAt > 30000) {
+      this.cachedCodex = await readCodexLocal();
+      this.lastCodexAt = now;
+    }
+    this.mine = { claude, api, plan, account, codex: this.cachedCodex, agy };
     this.build();
     this.loadMachines(cx);
   }
@@ -428,6 +457,7 @@ export default class Usage extends View {
 
   render(cx) {
     const t = theme();
+    if (!checking() && Date.now() - this.lastRefresh > 10000) this.refresh(cx);
     const o = JSON.stringify(shared("sidebar.options") ?? {});
     if (o !== this.seenOptions) { this.seenOptions = o; this.pick(); }
     if (!inLayout()) return this.strip(t, cx);
@@ -448,14 +478,19 @@ export default class Usage extends View {
             .child(div().text_size(10.5).text_color(t.dim).child(s.name))
             .child(div().text_size(10.5).text_color(this.color(t, top.used)).child(`${Math.round(top.used)}%`))
             : div();
-        }))));
+        }))))
+      .when(!this.collapsed, (el) => el.child(div().flex_1()))
+      .child(h_flex().id("usage-refresh").size(18).flex_none().items_center().justify_center().rounded(4).cursor_pointer()
+        .text_size(11).text_color(t.dim).hover((x) => x.bg(t.hover).text_color(t.foreground)).tooltip("Refresh usage")
+        .on_click((_e, cx) => { cx.stop_propagation(); this.refresh(cx, true); })
+        .child("↻"));
     return v_flex().w_full().pt(2).px(10).border_t(1).border_color(t.border).bg(t.chrome).text_size(12.5)
       .when(Boolean(this.drag), (el) => el.on_window_mouse_up("left", (_e, cx) => {
         const d = this.drag;
         if (d) cx.timer.after(0, (cx) => { if (this.drag === d) { this.drag = null; this.dragOver = null; cx.notify(); } });
       }))
       .child(header)
-      .when(!this.collapsed && !this.services.length, (el) => el.child(div().px(4).py(4).text_size(11.5).text_color(t.dim).child("No usage yet")))
+      .when(!this.collapsed && !this.services.length, (el) => el.child(div().px(4).py(4).text_size(11.5).text_color(t.dim).child(this.err ? `Err: ${this.err}` : "No usage yet")))
       .when(!this.collapsed, (el) => el.children(this.services.map((s, i) => {
         const open = this.open.has(s.key);
         const top = this.headline(s);

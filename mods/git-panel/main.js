@@ -164,11 +164,8 @@ export default class GitPanel extends View {
     this.paths = new Map();
     this.view = (p?.view ?? localStorage.getItem("view")) === "refs" ? "refs" : "graph";
     try { this.folded = JSON.parse(localStorage.getItem("folded") ?? "{}") ?? {}; } catch { this.folded = {}; }
-    try { this.secFolded = JSON.parse(localStorage.getItem("secFolded") ?? "{}") ?? {}; } catch { this.secFolded = {}; }
-    try {
-      const w = JSON.parse(localStorage.getItem("secWeights") ?? "null");
-      this.secWeights = { ...DEFAULT_WEIGHTS, ...(w && typeof w === "object" ? w : {}) };
-    } catch { this.secWeights = { ...DEFAULT_WEIGHTS }; }
+    try { this.secFoldedByRepo = JSON.parse(localStorage.getItem("secFoldedByRepo") ?? "{}") ?? {}; } catch { this.secFoldedByRepo = {}; }
+    try { this.secWeightsByRepo = JSON.parse(localStorage.getItem("secWeightsByRepo") ?? "{}") ?? {}; } catch { this.secWeightsByRepo = {}; }
     // Which repository is shown for a folder, when it is not the one the folder is in:
     // { folder's key: top folder }. And who writes commit messages.
     try { this.choice = JSON.parse(localStorage.getItem("choice") ?? "{}") ?? {}; } catch { this.choice = {}; }
@@ -1321,9 +1318,24 @@ export default class GitPanel extends View {
     } });
   }
 
+  sectionScope() {
+    return this.draftKey || this.context || "_";
+  }
+
+  secFoldedMap() {
+    const scope = this.sectionScope();
+    return this.secFoldedByRepo[scope] ?? (this.secFoldedByRepo[scope] = {});
+  }
+
+  secWeightsMap() {
+    const scope = this.sectionScope();
+    return this.secWeightsByRepo[scope] ?? (this.secWeightsByRepo[scope] = { ...DEFAULT_WEIGHTS });
+  }
+
   foldSection(name) {
-    this.secFolded[name] = !this.secFolded[name];
-    this.remember("secFolded", JSON.stringify(this.secFolded));
+    const map = this.secFoldedMap();
+    map[name] = !map[name];
+    this.remember("secFoldedByRepo", JSON.stringify(this.secFoldedByRepo));
   }
 
   commitBar(t) {
@@ -1409,7 +1421,7 @@ export default class GitPanel extends View {
   }
 
   sectionHeader(t, key, label, count, actions) {
-    const open = !this.secFolded[key];
+    const open = !this.secFoldedMap()[key];
     return h_flex().id(`git-sh-${key}`).h(SEC_HEAD).flex_none().px(10).gap(6).items_center().bg(t.surface).cursor_pointer()
       .text_size(11).text_color(t.muted).hover((s) => s.text_color(t.foreground))
       .on_click((_e, cx) => { this.foldSection(key); cx.notify(); })
@@ -1427,14 +1439,15 @@ export default class GitPanel extends View {
       .hover((s) => s.bg(t.accent + "22"))
       .on_mouse_down("left", (e, cx) => {
         cx.stop_propagation();
+        const weights = this.secWeightsMap();
         if (e.click_count > 1) {
-          this.secWeights = { ...DEFAULT_WEIGHTS };
-          this.remember("secWeights", JSON.stringify(this.secWeights));
+          this.secWeightsByRepo[this.sectionScope()] = { ...DEFAULT_WEIGHTS };
+          this.remember("secWeightsByRepo", JSON.stringify(this.secWeightsByRepo));
           this.secDrag = null;
           cx.notify();
           return;
         }
-        const sumWeight = (this.secWeights[above] ?? 1) + (this.secWeights[below] ?? 1);
+        const sumWeight = (weights[above] ?? 1) + (weights[below] ?? 1);
         this.secDrag = { above, below, y: e.position.y, aboveH, belowH, totalH: aboveH + belowH, sumWeight };
         cx.notify();
       });
@@ -1444,31 +1457,33 @@ export default class GitPanel extends View {
     const d = this.secDrag;
     if (!d) return;
     if (m.pressed_button !== "left") { this.dropSection(cx); return; }
+    const weights = this.secWeightsMap();
     const min = Math.min(MIN_SEC, Math.floor(d.totalH / 2));
     const dy = (m.position.y - d.y) / zoom;
     const newAbove = Math.max(min, Math.min(d.totalH - min, d.aboveH + dy));
     const newBelow = d.totalH - newAbove;
-    this.secWeights[d.above] = Math.max(0.05, d.sumWeight * (newAbove / d.totalH));
-    this.secWeights[d.below] = Math.max(0.05, d.sumWeight * (newBelow / d.totalH));
+    weights[d.above] = Math.max(0.05, d.sumWeight * (newAbove / d.totalH));
+    weights[d.below] = Math.max(0.05, d.sumWeight * (newBelow / d.totalH));
     cx.notify();
   }
 
   dropSection(cx) {
     if (!this.secDrag) return;
     this.secDrag = null;
-    this.remember("secWeights", JSON.stringify(this.secWeights));
+    this.remember("secWeightsByRepo", JSON.stringify(this.secWeightsByRepo));
     cx.notify();
   }
 
   sections(t, zoom) {
     const st = this.status, here = { branch: st.branch };
+    const folded = this.secFoldedMap(), weights = this.secWeightsMap();
     const avail = (this.sectionsSize?.height ?? 500) / zoom;
-    const expanded = SECTIONS.filter((k) => !this.secFolded[k]);
+    const expanded = SECTIONS.filter((k) => !folded[k]);
     const collapsedCount = SECTIONS.length - expanded.length;
     const rem = Math.max(expanded.length * MIN_SEC, avail - collapsedCount * SEC_HEAD);
-    const totalW = expanded.reduce((s, k) => s + (this.secWeights[k] ?? 1), 0) || 1;
+    const totalW = expanded.reduce((s, k) => s + (weights[k] ?? 1), 0) || 1;
     const heights = {};
-    for (const k of expanded) heights[k] = Math.max(MIN_SEC, Math.round(rem * ((this.secWeights[k] ?? 1) / totalW)));
+    for (const k of expanded) heights[k] = Math.max(MIN_SEC, Math.round(rem * ((weights[k] ?? 1) / totalW)));
 
     const defs = {
       staged: {
@@ -1504,7 +1519,7 @@ export default class GitPanel extends View {
     let prevExpanded = null;
     const children = [];
     for (let i = 0; i < SECTIONS.length; i++) {
-      const k = SECTIONS[i], def = defs[k], open = !this.secFolded[k];
+      const k = SECTIONS[i], def = defs[k], open = !folded[k];
       const canResize = open && prevExpanded !== null;
       const draggingHere = canResize && this.secDrag?.above === prevExpanded && this.secDrag?.below === k;
       const box = v_flex().id(`git-sec-box-${k}`).relative().min_h(open ? MIN_SEC : SEC_HEAD)
